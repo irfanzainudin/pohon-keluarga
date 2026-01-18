@@ -58,6 +58,25 @@ function clearCanvas() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 }
 
+function calculateCenteringOffsetX(
+    husbandsName,
+    relationshipSign,
+    defaultRectanglePadding = 20,
+    defaultRelationshipSignPadding = 20,
+) {
+    const husbandTextWidth = ctx.measureText(husbandsName).width;
+    const relationshipSignWidth = ctx.measureText(relationshipSign).width;
+    
+    const totalWidth = (
+        husbandTextWidth
+        + (defaultRectanglePadding * 2)
+        + defaultRelationshipSignPadding
+        + (relationshipSignWidth / 2)
+    );
+
+    return totalWidth / 2 + 50; // Rough centering offset
+}
+
 function drawMarriedCouple(
     x,
     y,
@@ -71,7 +90,6 @@ function drawMarriedCouple(
     const fillText = "+";
     const textMetrics = ctx.measureText(fillText);
     const plusSignWidth = textMetrics.width;
-    console.log("Plus sign width:", plusSignWidth);
 
     // Draw two rectangles side by side, with plus sign in between,
     // to represent married couple
@@ -113,7 +131,6 @@ function drawDivorcedCouple(
     const fillText = "%";
     const textMetrics = ctx.measureText(fillText);
     const plusSignWidth = textMetrics.width;
-    console.log("Plus sign width:", plusSignWidth);
 
     // Draw two rectangles side by side, with plus sign in between,
     // to represent married couple
@@ -145,32 +162,41 @@ function drawDivorcedCouple(
 // Clear the canvas first
 clearCanvas();
 
-// TODO:    Still need to work on the centering logic.
-//          Currently it's just roughly centered by eye-balling it
-//          but it would be better if it was mathematically centered.
-//          There's definitely a formula for it.
-//          Maybe in the next iteration.
+// Prepare data for the first married couple
+var h = "John Doe";
+var w = "Jane Doe";
+var centeringOffsetX = calculateCenteringOffsetX(h, "+");
 
 // Draw a married couple at the center
 drawMarriedCouple(
-    canvas.width / 2 - 80, // NOTE: -80 to roughly center the couple
+    canvas.width / 2 - centeringOffsetX,
     canvas.height / 2,
-    "John Doe",
-    "Jane Doe"
+    h,
+    w
 );
+
+// Prepare data for the second married couple
+h = "Michael Smith";
+w = "Emily Smith";
+centeringOffsetX = calculateCenteringOffsetX(h, "+");
 
 // Draw another married couple below the first one
 drawMarriedCouple(
-    canvas.width / 2 - 80, // NOTE: -80 to roughly center the couple
+    canvas.width / 2 - centeringOffsetX,
     canvas.height / 2 + 100,
-    "Michael Smith",
-    "Emily Smith"
+    h,
+    w
 );
+
+// Prepare data for the divorced couple
+h = "David Johnson";
+w = "Sarah Johnson";
+centeringOffsetX = calculateCenteringOffsetX(h, "%");
 
 // Draw a divorced couple below the second one
 drawDivorcedCouple(
-    canvas.width / 2 - 80, // NOTE: -80 to roughly center the couple
+    canvas.width / 2 - centeringOffsetX,
     canvas.height / 2 + 200,
-    "David Johnson",
-    "Sarah Johnson"
+    h,
+    w
 );
