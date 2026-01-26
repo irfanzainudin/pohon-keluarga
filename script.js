@@ -21,7 +21,7 @@ function drawRectangleWithText(
     
     // Set rectangle dimensions based on text size
     const textMetrics = ctx.measureText(fillText);
-    const rectangleWidth = textMetrics.width;
+    const rectangleLength = textMetrics.width;
     const rectangleHeight = 80; // Fixed height
     
     // Put text
@@ -37,7 +37,7 @@ function drawRectangleWithText(
     ctx.moveTo(rectStartX, rectStartY);
 
     // Set sub-points
-    const rectEndX = rectStartX + rectangleWidth + rectanglePadding * 2;
+    const rectEndX = rectStartX + rectangleLength + rectanglePadding * 2;
     ctx.lineTo(rectEndX, textStartY);
     ctx.lineTo(rectEndX, textStartY + rectangleHeight);
     ctx.lineTo(rectStartX, textStartY + rectangleHeight);
@@ -50,7 +50,9 @@ function drawRectangleWithText(
 
     return {
         rectStartX: rectStartX,
+        rectStartY: rectStartY,
         rectEndX: rectEndX,
+        rectEndY: textStartY + rectangleHeight
     };
 }
 
@@ -77,6 +79,7 @@ function calculateCenteringOffsetX(
     return totalWidth / 2 + 50; // Rough centering offset
 }
 
+// TODO: Change variables x and y to more meaningful names
 function drawMarriedCouple(
     x,
     y,
@@ -95,7 +98,9 @@ function drawMarriedCouple(
     // to represent married couple
     const {
         rectStartX: husbandRectStartX,
-        rectEndX: husbandRectEndX
+        rectStartY: husbandRectStartY,
+        rectEndX: husbandRectEndX,
+        rectEndY: husbandRectEndY
     } = drawRectangleWithText(x, y, husbandsName);
 
     // Draw plus sign between the rectangles
@@ -108,7 +113,12 @@ function drawMarriedCouple(
     const plusSignEndX = plusSignStartX + plusSignWidth;
 
     // Draw wife's rectangle
-    const _ = drawRectangleWithText(
+    const {
+        rectStartX: wifeRectStartX,
+        rectStartY: wifeRectStartY,
+        rectEndX: wifeRectEndX,
+        rectEndY: wifeRectEndY
+    } = drawRectangleWithText(
         // NOTE:    There's definitely a math formula for this,
         //          but I don't know it and I can't be bothered to find out
         //          so I'm just using +40 to space it out properly
@@ -116,87 +126,171 @@ function drawMarriedCouple(
         y,
         wifesName
     );
+
+    const husbandRectStartPoint = {
+        x: husbandRectStartX,
+        y: husbandRectStartY
+    };
+    const husbandRectEndPoint = {
+        x: husbandRectEndX,
+        y: husbandRectEndY
+    };
+    const wifeRectStartPoint = {
+        x: wifeRectStartX,
+        y: wifeRectStartY
+    };
+    const wifeRectEndPoint = {
+        x: wifeRectEndX,
+        y: wifeRectEndY
+    };
+    return {
+        husband: {
+            startPoint: husbandRectStartPoint,
+            endPoint: husbandRectEndPoint
+        },
+        wife: {
+            startPoint: wifeRectStartPoint,
+            endPoint: wifeRectEndPoint
+        }
+    };
 }
 
-function drawDivorcedCouple(
-    x,
-    y,
-    husbandsName = "Husband",
-    wifesName = "Wife"
+// TODO: Implement this function,
+// basically copy-paste from drawMarriedCouple
+// and change the plus sign to a percent sign
+// function drawDivorcedCouple(x, y, husbandsName, wifesName);
+
+function drawLines(
+    fathersRectStartPoint,
+    mothersRectStartPoint,
+    fathersRectangleLength,
+    mothersRectangleLength,
+    rectangleHeight = 80
 ) {
-    // Set font size and type
-    ctx.font = "16px Arial";
+    var fathersMidPointX = fathersRectStartPoint.x + (fathersRectangleLength / 2);
+    var fathersMidPointY = fathersRectStartPoint.y + rectangleHeight;
+    var mothersMidPointX = mothersRectStartPoint.x + (mothersRectangleLength / 2);
+    var mothersMidPointY = mothersRectStartPoint.y + rectangleHeight;
+    var lineStartX = fathersMidPointX;
+    var lineStartY = fathersMidPointY;
+    ctx.beginPath();
+    ctx.moveTo(lineStartX, lineStartY);
+    ctx.lineTo(lineStartX, lineStartY + 30);
+    ctx.lineTo(mothersMidPointX, lineStartY + 30);
+    ctx.lineTo(mothersMidPointX, lineStartY);
+    ctx.moveTo(((fathersMidPointX + mothersMidPointX) / 2), lineStartY + 30);
+    ctx.lineTo(((fathersMidPointX + mothersMidPointX) / 2), lineStartY + 130);
+    ctx.lineTo(lineStartX, lineStartY + 130);
+    ctx.lineTo(lineStartX, lineStartY + 160);
+    ctx.moveTo(((fathersMidPointX + mothersMidPointX) / 2), lineStartY + 130);
+    ctx.lineTo(mothersMidPointX, lineStartY + 130);
+    ctx.lineTo(mothersMidPointX, lineStartY + 160);
+    ctx.stroke();
+}
 
-    // Set spacing for the plus sign
-    const fillText = "%";
-    const textMetrics = ctx.measureText(fillText);
-    const plusSignWidth = textMetrics.width;
-
-    // Draw two rectangles side by side, with plus sign in between,
-    // to represent married couple
-    const {
-        rectStartX: husbandRectStartX,
-        rectEndX: husbandRectEndX
-    } = drawRectangleWithText(x, y, husbandsName);
-
-    // Draw plus sign between the rectangles
-    // NOTE: 20 is padding after husband's box
-    const plusSignStartX = husbandRectEndX + 20;
-    const plusSignStartY = y + 40; // Middle of the rectangles
-    // NOTE: +5 to roughly center vertically
-    ctx.fillText("%", plusSignStartX, plusSignStartY + 5);
-
-    const plusSignEndX = plusSignStartX + plusSignWidth;
-
-    // Draw wife's rectangle
-    const _ = drawRectangleWithText(
-        // NOTE / TODO: There's definitely a math formula for this,
-        //              but I don't know it and I can't be bothered to find out
-        //              so I'm just using +40 to space it out properly
-        plusSignEndX + 40,
-        y,
-        wifesName
+function connectParentsToChildren(
+    fathersRectStartPoint,
+    fathersRectEndPoint,
+    mothersRectStartPoint,
+    mothersRectEndPoint
+) {
+    drawLines(
+        fathersRectStartPoint = {
+            x: fathersRectStartPoint.x,
+            y: fathersRectStartPoint.y
+        },
+        mothersRectStartPoint = {
+            x: mothersRectStartPoint.x,
+            y: mothersRectStartPoint.y
+        },
+        fathersRectangleLength = fathersRectEndPoint.x - fathersRectStartPoint.x,
+        mothersRectangleLength = mothersRectEndPoint.x - mothersRectStartPoint.x
     );
 }
 
-// Clear the canvas first
-clearCanvas();
+function drawChildren(
+    fathersNameStartX,
+    fathersNameStartY,
+    fathersRectStartPoint,
+    fathersRectEndPoint,
+    mothersRectStartPoint,
+    mothersRectEndPoint
+) {
+    const {
+        child1RectStartX, child1RectStartY,
+        child1RectEndX, child1RectEndY
+    } = drawRectangleWithText(fathersNameStartX, fathersNameStartY, "Child 1");
+    const {
+        child2RectStartX, child2RectStartY,
+        child2RectEndX, child2RectEndY
+    } = drawRectangleWithText(fathersNameStartX + 100, fathersNameStartY, "Child 2");
 
-// Prepare data for the first married couple
-var h = "John Doe";
-var w = "Jane Doe";
-var centeringOffsetX = calculateCenteringOffsetX(h, "+");
+    connectParentsToChildren(
+        fathersRectStartPoint,
+        fathersRectEndPoint,
+        mothersRectStartPoint,
+        mothersRectEndPoint
+    );
+}
 
-// Draw a married couple at the center
-drawMarriedCouple(
-    canvas.width / 2 - centeringOffsetX,
-    canvas.height / 2,
-    h,
-    w
-);
+function test() {
+    // Clear the canvas first
+    clearCanvas();
 
-// Prepare data for the second married couple
-h = "Michael Smith";
-w = "Emily Smith";
-centeringOffsetX = calculateCenteringOffsetX(h, "+");
+    // Prepare data for the first married couple
+    var h = "John Doe";
+    var w = "Jane Doe";
+    var centeringOffsetX = calculateCenteringOffsetX(h, "+");
 
-// Draw another married couple below the first one
-drawMarriedCouple(
-    canvas.width / 2 - centeringOffsetX,
-    canvas.height / 2 + 100,
-    h,
-    w
-);
+    // Draw a married couple at the center
+    const {
+        husband: {
+            startPoint: husbandStartPoint,
+            endPoint: husbandEndPoint
+        },
+        wife: {
+            startPoint: wifeStartPoint,
+            endPoint: wifeEndPoint
+        }
+    } = drawMarriedCouple(
+        canvas.width / 2 - centeringOffsetX,
+        canvas.height / 2,
+        h,
+        w
+    );
 
-// Prepare data for the divorced couple
-h = "David Johnson";
-w = "Sarah Johnson";
-centeringOffsetX = calculateCenteringOffsetX(h, "%");
+    // // Prepare data for the second married couple
+    // h = "Michael Smith";
+    // w = "Emily Smith";
+    // centeringOffsetX = calculateCenteringOffsetX(h, "+");
 
-// Draw a divorced couple below the second one
-drawDivorcedCouple(
-    canvas.width / 2 - centeringOffsetX,
-    canvas.height / 2 + 200,
-    h,
-    w
-);
+    // // Draw another married couple below the first one
+    // drawMarriedCouple(
+    //     canvas.width / 2 - centeringOffsetX,
+    //     canvas.height / 2 + 100,
+    //     h,
+    //     w
+    // );
+
+    // // Prepare data for the divorced couple
+    // h = "David Johnson";
+    // w = "Sarah Johnson";
+    // centeringOffsetX = calculateCenteringOffsetX(h, "%");
+
+    // // Draw a divorced couple below the second one
+    // drawDivorcedCouple(
+    //     canvas.width / 2 - centeringOffsetX,
+    //     canvas.height / 2 + 200,
+    //     h,
+    //     w
+    // );
+
+    drawChildren(
+        canvas.width / 2 - centeringOffsetX,
+        canvas.height / 2 + 100,
+        husbandStartPoint,
+        husbandEndPoint,
+        wifeStartPoint,
+        wifeEndPoint
+    );
+}
