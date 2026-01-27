@@ -209,6 +209,7 @@ function connectParentsToChildren(
 }
 
 function drawChildren(
+    numOfChildren,
     fathersNameStartX,
     fathersNameStartY,
     fathersRectStartPoint,
@@ -216,15 +217,34 @@ function drawChildren(
     mothersRectStartPoint,
     mothersRectEndPoint
 ) {
-    const {
-        child1RectStartX, child1RectStartY,
-        child1RectEndX, child1RectEndY
-    } = drawRectangleWithText(fathersNameStartX, fathersNameStartY, "Child 1");
-    const {
-        child2RectStartX, child2RectStartY,
-        child2RectEndX, child2RectEndY
-    } = drawRectangleWithText(fathersNameStartX + 100, fathersNameStartY, "Child 2");
+    // Loop to draw children rectangles
+    // TODO: Need to calculate the centering offset
+    // ...   based on number of children, and
+    // ...   theirs and their parents' widths.
+    // ...   (Probably other factors too)
+    var i = 0;
+    var rectangleHeight = 80; // Fixed height
+    for (i = 0; i < numOfChildren; i++) {
+        drawRectangleWithText(
+            fathersNameStartX + (i * 100),
+            fathersNameStartY + rectangleHeight + 160,
+            "Child " + (i + 1)
+        );
+    }
 
+    // TODO: Move the calculation of midpoints to either
+    // ...   connectParentsToChildren or drawChildren function
+    // ...   so I don't have to pass so many parameters.
+    // ...   I can also pass the children's midpoints too,
+    // ...   so that connectParentsToChildren fx only need
+    // ...   to take in fathersMidPoint, mothersMidPoint and
+    // ...   the respective children's midpoints.
+    // var fathersMidPointX = fathersRectStartPoint.x + (fathersRectangleLength / 2);
+    // var fathersMidPointY = fathersRectStartPoint.y + rectangleHeight;
+    // var mothersMidPointX = mothersRectStartPoint.x + (mothersRectangleLength / 2);
+    // var mothersMidPointY = mothersRectStartPoint.y + rectangleHeight;
+    // var lineStartX = fathersMidPointX;
+    // var lineStartY = fathersMidPointY;
     connectParentsToChildren(
         fathersRectStartPoint,
         fathersRectEndPoint,
@@ -286,8 +306,9 @@ function test() {
     // );
 
     drawChildren(
+        3,
         canvas.width / 2 - centeringOffsetX,
-        canvas.height / 2 + 100,
+        canvas.height / 2,
         husbandStartPoint,
         husbandEndPoint,
         wifeStartPoint,
