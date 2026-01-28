@@ -165,8 +165,11 @@ function drawLines(
     mothersRectStartPoint,
     fathersRectangleLength,
     mothersRectangleLength,
-    rectangleHeight = 80
+    rectangleHeight = 80,
+    childrenMidpoints
 ) {
+    console.log("rectangleHeight: ", rectangleHeight)
+    console.log(childrenMidpoints)
     var fathersMidPointX = fathersRectStartPoint.x + (fathersRectangleLength / 2);
     var fathersMidPointY = fathersRectStartPoint.y + rectangleHeight;
     var mothersMidPointX = mothersRectStartPoint.x + (mothersRectangleLength / 2);
@@ -180,11 +183,18 @@ function drawLines(
     ctx.lineTo(mothersMidPointX, lineStartY);
     ctx.moveTo(((fathersMidPointX + mothersMidPointX) / 2), lineStartY + 30);
     ctx.lineTo(((fathersMidPointX + mothersMidPointX) / 2), lineStartY + 130);
-    ctx.lineTo(lineStartX, lineStartY + 130);
-    ctx.lineTo(lineStartX, lineStartY + 160);
-    ctx.moveTo(((fathersMidPointX + mothersMidPointX) / 2), lineStartY + 130);
-    ctx.lineTo(mothersMidPointX, lineStartY + 130);
-    ctx.lineTo(mothersMidPointX, lineStartY + 160);
+
+    // Draw lines to each child
+    childrenMidpoints.forEach(childMidpoint => {
+        ctx.moveTo(((fathersMidPointX + mothersMidPointX) / 2), lineStartY + 130);
+        ctx.lineTo(childMidpoint.x, lineStartY + 130);
+        ctx.lineTo(childMidpoint.x, lineStartY + 160);
+    });
+    // ctx.lineTo(lineStartX, lineStartY + 130);
+    // ctx.lineTo(lineStartX, lineStartY + 160);
+    // ctx.moveTo(((fathersMidPointX + mothersMidPointX) / 2), lineStartY + 130);
+    // ctx.lineTo(mothersMidPointX, lineStartY + 130);
+    // ctx.lineTo(mothersMidPointX, lineStartY + 160);
     ctx.stroke();
 }
 
@@ -192,8 +202,10 @@ function connectParentsToChildren(
     fathersRectStartPoint,
     fathersRectEndPoint,
     mothersRectStartPoint,
-    mothersRectEndPoint
+    mothersRectEndPoint,
+    childrenMidpoints
 ) {
+    console.log(childrenMidpoints)
     drawLines(
         fathersRectStartPoint = {
             x: fathersRectStartPoint.x,
@@ -204,7 +216,9 @@ function connectParentsToChildren(
             y: mothersRectStartPoint.y
         },
         fathersRectangleLength = fathersRectEndPoint.x - fathersRectStartPoint.x,
-        mothersRectangleLength = mothersRectEndPoint.x - mothersRectStartPoint.x
+        mothersRectangleLength = mothersRectEndPoint.x - mothersRectStartPoint.x,
+        rectangleHeight = 80,
+        childrenMidpoints = childrenMidpoints
     );
 }
 
@@ -224,12 +238,27 @@ function drawChildren(
     // ...   (Probably other factors too)
     var i = 0;
     var rectangleHeight = 80; // Fixed height
+    var childrenTotalWidth = numOfChildren * 100; // Rough estimate
+    var childrenMidpoints = [];
     for (i = 0; i < numOfChildren; i++) {
-        drawRectangleWithText(
+        var {
+            rectStartX: childRectStartX,
+            rectStartY: childRectStartY,
+            rectEndX: childRectEndX,
+            rectEndY: childRectEndY
+        } = drawRectangleWithText(
             fathersNameStartX + (i * 100),
             fathersNameStartY + rectangleHeight + 160,
             "Child " + (i + 1)
         );
+
+        // Store child's midpoint for later use
+        var childMidpointX = childRectStartX + ((childRectEndX - childRectStartX) / 2);
+        var childMidpointY = childRectStartY;
+        childrenMidpoints.push({
+            x: childMidpointX,
+            y: childMidpointY
+        });
     }
 
     // TODO: Move the calculation of midpoints to either
@@ -249,7 +278,8 @@ function drawChildren(
         fathersRectStartPoint,
         fathersRectEndPoint,
         mothersRectStartPoint,
-        mothersRectEndPoint
+        mothersRectEndPoint,
+        childrenMidpoints
     );
 }
 
@@ -306,7 +336,7 @@ function test() {
     // );
 
     drawChildren(
-        3,
+        2,
         canvas.width / 2 - centeringOffsetX,
         canvas.height / 2,
         husbandStartPoint,
