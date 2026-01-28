@@ -168,8 +168,6 @@ function drawLines(
     rectangleHeight = 80,
     childrenMidpoints
 ) {
-    console.log("rectangleHeight: ", rectangleHeight)
-    console.log(childrenMidpoints)
     var fathersMidPointX = fathersRectStartPoint.x + (fathersRectangleLength / 2);
     var fathersMidPointY = fathersRectStartPoint.y + rectangleHeight;
     var mothersMidPointX = mothersRectStartPoint.x + (mothersRectangleLength / 2);
@@ -205,7 +203,6 @@ function connectParentsToChildren(
     mothersRectEndPoint,
     childrenMidpoints
 ) {
-    console.log(childrenMidpoints)
     drawLines(
         fathersRectStartPoint = {
             x: fathersRectStartPoint.x,
@@ -238,7 +235,6 @@ function drawChildren(
     // ...   (Probably other factors too)
     var i = 0;
     var rectangleHeight = 80; // Fixed height
-    var childrenTotalWidth = numOfChildren * 100; // Rough estimate
     var childrenMidpoints = [];
     for (i = 0; i < numOfChildren; i++) {
         var {
